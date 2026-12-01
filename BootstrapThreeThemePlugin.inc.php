@@ -3,8 +3,8 @@
 /**
  * @file plugins/themes/default/BootstrapThreeThemePlugin.inc.php
  *
- * Copyright (c) 2014-2023 Simon Fraser University Library
- * Copyright (c) 2003-2023 John Willinsky
+ * Copyright (c) 2014-2026 Simon Fraser University Library
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
  *
  * @class BootstrapThreeThemePlugin
@@ -104,15 +104,15 @@ class BootstrapThreeThemePlugin extends ThemePlugin {
 		]);
 
 		// Determine the path to the glyphicons font in Bootstrap
-		$iconFontPath = Application::get()->getRequest()->getBaseUrl() . '/' . $this->getPluginPath() . '/bootstrap/fonts/';
+		$iconFontPath = json_encode(Application::get()->getRequest()->getBaseUrl() . '/' . $this->getPluginPath() . '/bootstrap/fonts/');
 
 		$bootstrapTheme = $this->getOption('bootstrapTheme');
 		if (empty($bootstrapTheme) || $bootstrapTheme === 'bootstrap3') {
 			$this->addStyle('bootstrap', 'styles/bootstrap.less');
-			$this->modifyStyle('bootstrap', ['addLessVariables' => '@icon-font-path:"' . $iconFontPath . '";']);
+			$this->modifyStyle('bootstrap', ['addLessVariables' => '@icon-font-path:' . $iconFontPath . ';']);
 		} else {
 			$this->addStyle('bootstrapTheme-' . $bootstrapTheme, 'styles/' . $bootstrapTheme . '.less');
-			$this->modifyStyle('bootstrapTheme-' . $bootstrapTheme, ['addLessVariables' => '@icon-font-path:"' . $iconFontPath . '";']);
+			$this->modifyStyle('bootstrapTheme-' . $bootstrapTheme, ['addLessVariables' => '@icon-font-path:' . $iconFontPath . ';']);
 		}
 
 		$locale = AppLocale::getLocale();
