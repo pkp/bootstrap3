@@ -384,3 +384,9 @@ footer[role="contentinfo"] {
 		vertical-align: middle;
 	}
 }
+
+// Hide the reviewer interests field on the registration page until a reviewer
+// role is selected (lib/pkp/templates/frontend/pages/userRegister.tpl)
+#reviewerOptinGroup:not(:has(input:checked)) + .reviewer_interests {
+	display: none;
+}
