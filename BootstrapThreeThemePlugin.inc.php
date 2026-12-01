@@ -3,8 +3,8 @@
 /**
  * @file plugins/themes/default/BootstrapThreeThemePlugin.inc.php
  *
- * Copyright (c) 2014-2023 Simon Fraser University Library
- * Copyright (c) 2003-2023 John Willinsky
+ * Copyright (c) 2014-2026 Simon Fraser University Library
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
  *
  * @class BootstrapThreeThemePlugin
@@ -15,6 +15,13 @@
 
 import('lib.pkp.classes.plugins.ThemePlugin');
 class BootstrapThreeThemePlugin extends ThemePlugin {
+	/** The Bootstrap colour schemes in styles/, by file name */
+	public const BOOTSTRAP_THEMES = [
+		'bootstrap3', 'cerulean', 'cleanblog', 'cosmo', 'cyborg', 'darkly',
+		'flatly', 'journal', 'lumen', 'paper', 'readable', 'sandstone',
+		'simplex', 'slate', 'spacelab', 'superhero', 'united', 'yeti',
+	];
+
 	/**
 	 * Initialize the theme
 	 *
@@ -27,92 +34,25 @@ class BootstrapThreeThemePlugin extends ThemePlugin {
 			'type' => 'radio',
 			'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.label'),
 			'description' => __('plugins.themes.bootstrap3.options.bootstrapTheme.description'),
-			'options' => [
-				[
-					'value' => 'bootstrap3',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.bootstrap3'),
-				],
-				[
-					'value' => 'cerulean',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.cerulean'),
-				],
-				[
-					'value' => 'cleanblog',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.cleanblog'),
-				],
-				[
-					'value' => 'cosmo',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.cosmo'),
-				],
-				[
-					'value' => 'cyborg',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.cyborg'),
-				],
-				[
-					'value' => 'darkly',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.darkly'),
-				],
-				[
-					'value' => 'flatly',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.flatly'),
-				],
-				[
-					'value' => 'journal',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.journal'),
-				],
-				[
-					'value' => 'lumen',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.lumen'),
-				],
-				[
-					'value' => 'paper',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.paper'),
-				],
-				[
-					'value' => 'readable',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.readable'),
-				],
-				[
-					'value' => 'sandstone',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.sandstone'),
-				],
-				[
-					'value' => 'simplex',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.simplex'),
-				],
-				[
-					'value' => 'slate',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.slate'),
-				],
-				[
-					'value' => 'spacelab',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.spacelab'),
-				],
-				[
-					'value' => 'superhero',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.superhero'),
-				],
-				[
-					'value' => 'united',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.united'),
-				],
-				[
-					'value' => 'yeti',
-					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.yeti'),
-				],
-			],
+			'options' => array_map(function ($theme) {
+				return [
+					'value' => $theme,
+					'label' => __('plugins.themes.bootstrap3.options.bootstrapTheme.' . $theme),
+				];
+			}, self::BOOTSTRAP_THEMES),
 		]);
 
 		// Determine the path to the glyphicons font in Bootstrap
-		$iconFontPath = Application::get()->getRequest()->getBaseUrl() . '/' . $this->getPluginPath() . '/bootstrap/fonts/';
+		$iconFontPath = json_encode(Application::get()->getRequest()->getBaseUrl() . '/' . $this->getPluginPath() . '/bootstrap/fonts/');
 
 		$bootstrapTheme = $this->getOption('bootstrapTheme');
-		if (empty($bootstrapTheme) || $bootstrapTheme === 'bootstrap3') {
+		if (!in_array($bootstrapTheme, self::BOOTSTRAP_THEMES, true)) $bootstrapTheme = 'bootstrap3'; // pkp/pkp-lib#11974
+		if ($bootstrapTheme === 'bootstrap3') {
 			$this->addStyle('bootstrap', 'styles/bootstrap.less');
-			$this->modifyStyle('bootstrap', ['addLessVariables' => '@icon-font-path:"' . $iconFontPath . '";']);
+			$this->modifyStyle('bootstrap', ['addLessVariables' => '@icon-font-path:' . $iconFontPath . ';']);
 		} else {
 			$this->addStyle('bootstrapTheme-' . $bootstrapTheme, 'styles/' . $bootstrapTheme . '.less');
-			$this->modifyStyle('bootstrapTheme-' . $bootstrapTheme, ['addLessVariables' => '@icon-font-path:"' . $iconFontPath . '";']);
+			$this->modifyStyle('bootstrapTheme-' . $bootstrapTheme, ['addLessVariables' => '@icon-font-path:' . $iconFontPath . ';']);
 		}
 
 		$locale = AppLocale::getLocale();
@@ -136,6 +76,14 @@ class BootstrapThreeThemePlugin extends ThemePlugin {
 
 		// Add navigation menu areas for this theme
 		$this->addMenuArea(array('primary', 'user'));
+	}
+
+	/** @see ThemePlugin::saveOption */
+	public function saveOption($name, $value, $contextId = null) {
+		// Validate the Bootstrap theme setting value.
+		if ($name == 'bootstrapTheme' && !in_array($value, self::BOOTSTRAP_THEMES, true)) $value = null; // pkp/pkp-lib#11974
+
+		parent::saveOption($name, $value, $contextId);
 	}
 
 	/**
