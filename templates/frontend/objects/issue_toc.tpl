@@ -84,7 +84,7 @@
 			{/if}
 
 			{* Published date *}
-			{if $issue->getDatePublished()}
+			{if $includeIssuePublishDate && $issue->getDatePublished()}
 				<p class="published">
 					<strong>
 						{translate key="submissions.published"}:

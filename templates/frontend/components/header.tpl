@@ -14,7 +14,7 @@
 
 {* Determine whether a logo or title string is being displayed *}
 {assign var="showingLogo" value=true}
-{if $displayPageHeaderTitle && !$displayPageHeaderLogo && is_string($displayPageHeaderTitle)}
+{if !$displayPageHeaderLogo}
 	{assign var="showingLogo" value=false}
 {/if}
 
