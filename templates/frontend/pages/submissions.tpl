@@ -45,7 +45,7 @@
 
 	{* Author Guidelines *}
 	{if $currentJournal->getLocalizedData('authorGuidelines')}
-		<div class="author_guidelines">
+		<div class="author_guidelines" id="authorGuidelines">
 			<h2 class="page-header">
 				{translate key="about.authorGuidelines"}
 				{include file="frontend/components/editLink.tpl" page="management" op="settings" path="workflow" anchor="submission/instructions" sectionTitleKey="about.authorGuidelines"}
@@ -67,6 +67,23 @@
 	{/if}
 	{* /Submission Checklist *}
 
+	{* Section policies *}
+	{foreach from=$sections item="section"}
+		{if $section->getLocalizedPolicy()}
+			<div class="section_policy">
+				<h2 class="page-header">{$section->getLocalizedTitle()|escape}</h2>
+				{$section->getLocalizedPolicy()}
+				{if $isUserLoggedIn}
+					{capture assign="sectionSubmissionUrl"}{url page="submission" sectionId=$section->getId()}{/capture}
+					<p>
+						{translate key="about.onlineSubmissions.submitToSection" name=$section->getLocalizedTitle()|escape url=$sectionSubmissionUrl}
+					</p>
+				{/if}
+			</div>
+		{/if}
+	{/foreach}
+	{* /Section policies *}
+
 	{* Copyright Notice *}
 	{if $currentJournal->getLocalizedData('copyrightNotice')}
 		<div class="copyright-notice">
@@ -78,6 +95,18 @@
 		</div>
 	{/if}
 	{* /Copyright Notice *}
+
+	{* Privacy Statement *}
+	{if $currentJournal->getLocalizedData('privacyStatement')}
+		<div class="privacy_statement" id="privacyStatement">
+			<h2 class="page-header">
+				{translate key="about.privacyStatement"}
+				{include file="frontend/components/editLink.tpl" page="management" op="settings" path="website" anchor="setup/privacy" sectionTitleKey="about.privacyStatement"}
+			</h2>
+			{$currentJournal->getLocalizedData('privacyStatement')}
+		</div>
+	{/if}
+	{* /Privacy Statement *}
 
 </div><!-- .page -->
 

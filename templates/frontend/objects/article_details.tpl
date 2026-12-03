@@ -100,7 +100,7 @@
 					<div class="list-group-item date-published">
 						{capture assign=translatedDatePublished}{translate key="submissions.published"}{/capture}
 						<strong>{translate key="semicolon" label=$translatedDatePublished}</strong>
-						{$publication->getData('datePublished')|date_format:$dateFormatShort}
+						{$firstPublication->getData('datePublished')|date_format:$dateFormatShort}
 					</div>
 					{* If this is an updated version *}
 					{if $firstPublication->getID() !== $publication->getId()}
@@ -187,6 +187,18 @@
 												{/if}
 												{assign var="renderedAffiliation" value=true}
 											{/if}
+										{/foreach}
+									</div>
+								{/if}
+								{if $author->getLocalizedContributorRoleNames()}
+									<div class="contributor_roles">
+										{foreach $author->getLocalizedContributorRoleNames() as $contributorRoleName}
+											{strip}
+											<span class="value">
+												{$contributorRoleName|escape}
+											</span>
+											{if !$contributorRoleName@last}{translate key="common.commaListSeparator"}{/if}
+											{/strip}
 										{/foreach}
 									</div>
 								{/if}
@@ -307,6 +319,24 @@
 						</div>
 						<div class="panel-body">
 							{$section->getLocalizedTitle()|escape}
+						</div>
+					</div>
+				{/if}
+
+				{* Categories article appears in *}
+				{if $categories}
+					<div class="panel panel-default categories">
+						<div class="panel-heading">
+							<h2 class="panel-title">
+								{translate key="category.category"}
+							</h2>
+						</div>
+						<div class="panel-body">
+							<ul class="list-unstyled">
+								{foreach from=$categories item=category}
+									<li><a href="{url router=PKP\core\PKPApplication::ROUTE_PAGE page="catalog" op="category" path=$category->getPath()|escape}">{$category->getLocalizedTitle()|escape}</a></li>
+								{/foreach}
+							</ul>
 						</div>
 					</div>
 				{/if}
