@@ -126,7 +126,3 @@ class BootstrapThreeThemePlugin extends ThemePlugin {
 		return __('plugins.themes.bootstrap3.description');
 	}
 }
-
-if (!PKP_STRICT_MODE) {
-    class_alias('\APP\plugins\themes\bootstrap3\BootstrapThreeThemePlugin', '\BootstrapThreeThemePlugin');
-}
