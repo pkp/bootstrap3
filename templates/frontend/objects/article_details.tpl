@@ -78,7 +78,7 @@
 			{/if}
 
 			{* Article Galleys *}
-			{if $primaryGalleys || $supplementaryGalleys}
+			{if $primaryGalleys || $supplementaryGalleys || $jatsDownloadUrl}
 				<div class="download">
 					{if $primaryGalleys}
 						{foreach from=$primaryGalleys item=galley}
@@ -89,6 +89,12 @@
 						{foreach from=$supplementaryGalleys item=galley}
 							{include file="frontend/objects/galley_link.tpl" parent=$article isSupplementary="1"}
 						{/foreach}
+					{/if}
+					{* JATS XML Link *}
+					{if $jatsDownloadUrl}
+						<a class="galley-link btn btn-default xml" role="button" href="{$jatsDownloadUrl|escape}">
+							{translate key="publication.jats.download"}
+						</a>
 					{/if}
 				</div>
 			{/if}
@@ -116,7 +122,7 @@
 							<strong>{capture assign=translatedVersions}{translate key="submission.versions"}{/capture}
 							{translate key="semicolon" label=$translatedVersions}</strong>
 							{foreach from=array_reverse($article->getPublishedPublications()) item=iPublication}
-								{capture assign="name"}{translate key="submission.versionIdentity" datePublished=$iPublication->getData('datePublished')|date_format:$dateFormatShort version=$iPublication->getData('version')}{/capture}
+								{capture assign="name"}{translate key="submission.versionIdentity" datePublished=$iPublication->getData('datePublished')|date_format:$dateFormatShort version=$iPublication->getData('versionString')}{/capture}
 								<div>
 									{if $iPublication->getId() === $publication->getId()}
 										{$name}
@@ -129,6 +135,45 @@
 							{/foreach}
 						</div>
 					{/if}
+				{/if}
+
+				{* Issue article appears in *}
+				{if $issue}
+					<div class="list-group-item issue">
+						{capture assign=translatedIssue}{translate key="issue.issue"}{/capture}
+						<strong>{translate key="semicolon" label=$translatedIssue}</strong>
+						<a class="title" href="{url|escape page="issue" op="view" path=$issue->getBestIssueId($currentJournal)}">
+							{$issue->getIssueIdentification()|escape}
+						</a>
+					</div>
+				{/if}
+
+				{if $section}
+					<div class="list-group-item section">
+						{capture assign=translatedSection}{translate key="section.section"}{/capture}
+						<strong>{translate key="semicolon" label=$translatedSection}</strong>
+						{$section->getLocalizedTitle()|escape}
+					</div>
+				{/if}
+
+				{* Categories article appears in *}
+				{if $categories}
+					<div class="list-group-item categories">
+						{capture assign=translatedCategories}{translate key="category.category"}{/capture}
+						<strong>{translate key="semicolon" label=$translatedCategories}</strong>
+						{foreach from=$categories item=category}
+							<div><a href="{url router=PKP\core\PKPApplication::ROUTE_PAGE page="catalog" op="category" path=$category->getPath()|escape}">{$category->getLocalizedTitle()|escape}</a></div>
+						{/foreach}
+					</div>
+				{/if}
+
+				{* Article number *}
+				{if $publication->getData('articleNumber')}
+					<div class="list-group-item article-number">
+						{capture assign=translatedArticleNumber}{translate key="submission.articleNumber"}{/capture}
+						<strong>{translate key="semicolon" label=$translatedArticleNumber}</strong>
+						{$publication->getData('articleNumber')|escape}
+					</div>
 				{/if}
 
 				{* DOI *}
@@ -202,6 +247,21 @@
 										{/foreach}
 									</div>
 								{/if}
+								{if $author->getData('creditRoles')->isNotEmpty()}
+									<div class="credit_roles">
+										{foreach $author->getData('creditRoles') as $credit}
+											{strip}
+											<span class="value">
+												{$creditRoleTerms.roles[$credit.role]|escape}
+												{if $creditRoleTerms.degrees[$credit.degree]}
+													&nbsp;({$creditRoleTerms.degrees[$credit.degree]|escape})
+												{/if}
+											</span>
+											{if !$credit@last}{translate key="common.commaListSeparator"}{/if}
+											{/strip}
+										{/foreach}
+									</div>
+								{/if}
 								{if $author->getData('orcid')}
 									<div class="orcid">
 										{if $author->hasVerifiedOrcid()}
@@ -225,6 +285,16 @@
 						<h2>{translate key="article.abstract"}</h2>
 						<div class="article-abstract">
 							{$publication->getLocalizedData('abstract')|strip_unsafe_html|nl2br}
+						</div>
+					</div>
+				{/if}
+
+				{* Plain language summary *}
+				{if $publication->getLocalizedData('plainLanguageSummary')}
+					<div class="article-plain-language-summary">
+						<h2>{translate key="submission.plainLanguageSummary"}</h2>
+						<div class="article-plain-language-summary-content">
+							{$publication->getLocalizedData('plainLanguageSummary')|strip_unsafe_html}
 						</div>
 					</div>
 				{/if}
@@ -294,63 +364,50 @@
 					</div>
 				{/if}
 
-				{* Issue article appears in *}
-				{if $issue}
-					<div class="panel panel-default issue">
+				{* Funding Statement *}
+				{if $publication->getLocalizedData('fundingStatement')}
+					<div class="panel panel-default fundingStatement" id="funding-statement">
 						<div class="panel-heading">
 							<h2 class="panel-title">
-								{translate key="issue.issue"}
+								{translate key="submission.fundingStatement"}
 							</h2>
 						</div>
 						<div class="panel-body">
-							<a class="title" href="{url|escape page="issue" op="view" path=$issue->getBestIssueId($currentJournal)}">
-								{$issue->getIssueIdentification()|escape}
-							</a>
+							{$publication->getLocalizedData('fundingStatement')|strip_unsafe_html}
 						</div>
 					</div>
 				{/if}
 
-				{if $section}
-					<div class="panel panel-default section">
+				{* Funders *}
+				{if $article->getData('funders')->isNotEmpty()}
+					<div class="panel panel-default funders" id="funding-data">
 						<div class="panel-heading">
 							<h2 class="panel-title">
-								{translate key="section.section"}
+								{translate key="submission.funders"}
 							</h2>
 						</div>
 						<div class="panel-body">
-							{$section->getLocalizedTitle()|escape}
-						</div>
-					</div>
-				{/if}
-
-				{* Categories article appears in *}
-				{if $categories}
-					<div class="panel panel-default categories">
-						<div class="panel-heading">
-							<h2 class="panel-title">
-								{translate key="category.category"}
-							</h2>
-						</div>
-						<div class="panel-body">
-							<ul class="list-unstyled">
-								{foreach from=$categories item=category}
-									<li><a href="{url router=PKP\core\PKPApplication::ROUTE_PAGE page="catalog" op="category" path=$category->getPath()|escape}">{$category->getLocalizedTitle()|escape}</a></li>
+							<ul>
+								{foreach from=$article->getData('funders') item=funder}
+									<li>
+										<span class="funder">
+											{$funder->getLocalizedData('name')|escape}
+											{if $funder->ror}<a href="{$funder->ror|escape}">{$rorIdIcon|trim}</a>{/if}
+										</span>
+										{if $funder->grants}
+											<ul>
+												{foreach from=$funder->grants item=grant}
+													<li>
+														{if $grant.grantName}<span>{$grant.grantName|escape}</span><br />{/if}
+														{if $grant.grantNumber}<span>{translate key="submission.funders.funder.grant.number"} {$grant.grantNumber|escape}</span><br />{/if}
+														{if $grant.grantDoi}<span>{translate key="submission.funders.funder.grant.doi"} <a href="https://doi.org/{$grant.grantDoi|escape}">https://doi.org/{$grant.grantDoi|escape}</a></span>{/if}
+													</li>
+												{/foreach}
+											</ul>
+										{/if}
+									</li>
 								{/foreach}
 							</ul>
-						</div>
-					</div>
-				{/if}
-
-				{* Article number *}
-				{if $publication->getData('articleNumber')}
-					<div class="panel panel-default article-number">
-						<div class="panel-heading">
-							<h2 class="panel-title">
-								{translate key="submission.articleNumber"}
-							</h2>
-						</div>
-						<div class="panel-body">
-							{$publication->getData('articleNumber')|escape}
 						</div>
 					</div>
 				{/if}
