@@ -16,6 +16,7 @@ namespace APP\plugins\themes\bootstrap3;
 use APP\core\Application;
 use PKP\config\Config;
 use PKP\facades\Locale;
+use PKP\plugins\Hook;
 use PKP\plugins\ThemePlugin;
 
 class BootstrapThreeThemePlugin extends ThemePlugin {
@@ -100,6 +101,9 @@ class BootstrapThreeThemePlugin extends ThemePlugin {
 
 		// Add navigation menu areas for this theme
 		$this->addMenuArea(array('primary', 'user'));
+
+		// Give the Vue components on the article page the theme's button and form styles
+		Hook::add('TemplateManager::display', [$this, 'addVueComponentStyles']);
 	}
 
 	/** @see ThemePlugin::saveOption */
@@ -124,5 +128,25 @@ class BootstrapThreeThemePlugin extends ThemePlugin {
 	 */
 	function getDescription() {
 		return __('plugins.themes.bootstrap3.description');
+	}
+
+	/**
+	 * Give the Vue components on the article page the theme's button and form styles
+	 *
+	 * @param string $hookName TemplateManager::display
+	 * @param array $args [TemplateManager, string $template, ?string $output]
+	 */
+	public function addVueComponentStyles(string $hookName, array $args): bool {
+		if ($args[1] === 'frontend/pages/article.tpl') {
+			$args[0]->addVueComponentStyles([
+				'PkpCommentsNewSubmit' => ['root' => 'btn btn-primary'],
+				'PkpCommentsNewInput' => ['PkpTextarea' => ['element' => 'form-control']],
+				'PkpCommentsLogInto' => ['root' => 'btn btn-primary'],
+				'PkpCommentsShowMore' => ['root' => 'btn btn-default'],
+				'PkpCommentReportDialogReasonInput' => ['PkpTextarea' => ['element' => 'form-control']],
+				'PkpDialog' => ['PkpButton' => ['root' => 'btn btn-default']],
+			]);
+		}
+		return Hook::CONTINUE;
 	}
 }

@@ -496,6 +496,14 @@
 					</div>
 				{/if}
 
+				{* Public comments *}
+				{if $enablePublicComments}
+					<div class="article-comments" id="public-comments" data-vue-root>
+						<h2>{translate key="manager.userComment.comments"}</h2>
+						<pkp-comments v-bind='{$userCommentsInitConfig|json_encode}'></pkp-comments>
+					</div>
+				{/if}
+
 			</section><!-- .article-details -->
 		</div><!-- .col-md-8 -->
 	</div><!-- .row -->
