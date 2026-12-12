@@ -341,6 +341,20 @@
 					</div>
 				{/if}
 
+				{* Article number *}
+				{if $publication->getData('articleNumber')}
+					<div class="panel panel-default article-number">
+						<div class="panel-heading">
+							<h2 class="panel-title">
+								{translate key="submission.articleNumber"}
+							</h2>
+						</div>
+						<div class="panel-body">
+							{$publication->getData('articleNumber')|escape}
+						</div>
+					</div>
+				{/if}
+
 				{* Licensing info *}
 				{if $currentContext->getLocalizedData('licenseTerms') || $publication->getData('licenseUrl')}
 					<div class="panel panel-default copyright">
