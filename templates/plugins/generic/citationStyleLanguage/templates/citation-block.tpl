@@ -7,7 +7,7 @@
         </div>
         <div class="panel-body">
             <div id="citationOutput" role="region" aria-live="polite">
-                {$citation}
+                {$citation|strip_unsafe_html}
             </div>
             <div class="btn-group">
                 <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown">
