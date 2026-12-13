@@ -30,6 +30,10 @@
 		</div>
 	{/if}
 
+	{if $categories && $categories->count()}
+		{include file="frontend/components/categoryHeader.tpl" categories=$categories}
+	{/if}
+
 	{if $journalDescription}
 		<div class="journal-description">
 			{$journalDescription}
@@ -55,6 +59,11 @@
 		</section>
 	{/if}
 
+
+	{* Latest published articles *}
+	{if $publishedPublications && $publishedPublications->count()}
+		{include file="frontend/objects/latest_article.tpl" articles=$publishedPublications heading="h2"}
+	{/if}
 
 	{* Latest issue *}
 	{if $issue}
