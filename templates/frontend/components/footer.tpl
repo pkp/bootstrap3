@@ -48,7 +48,11 @@
 </div><!-- pkp_structure_page -->
 
 {load_script context="frontend" scripts=$scripts}
+{load_vue_component_styles}
 
 {call_hook name="Templates::Common::Footer::PageFooter"}
+
+{* SVG icon sprite - rendered at end so all icons from page content are collected *}
+{include file="frontend/components/svg-icon-sprite.blade"}
 </body>
 </html>

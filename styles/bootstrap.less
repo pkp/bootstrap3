@@ -72,7 +72,8 @@
 
 .article-details {
 
-    .article-abstract {
+    .article-abstract,
+    .article-plain-language-summary-content {
       margin-bottom: 2em;
     }
 
@@ -107,6 +108,11 @@
     // Hide the bibliography number produced by some CSL styles
     .csl-left-margin {
         display: none;
+    }
+
+    // Add space between the comment box and its submit button
+    .PkpCommentsNewSubmit {
+        margin-top: 0.5em;
     }
 }
 
@@ -389,4 +395,336 @@ footer[role="contentinfo"] {
 // role is selected (lib/pkp/templates/frontend/pages/userRegister.tpl)
 #reviewerOptinGroup:not(:has(input:checked)) + .reviewer_interests {
 	display: none;
+}
+
+// Public comments on the article page. Core's comments are Vue components
+// that come without styles, so the theme provides them.
+//
+// Accordion layout for the comment versions, as the default theme's
+// components/accordion.less
+.PkpAccordionHeader__trigger {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	cursor: pointer;
+}
+
+.PkpAccordionHeader__indicator {
+	display: flex;
+	flex-shrink: 0;
+	transition: transform 0.2s;
+}
+
+.PkpAccordionHeader__indicator svg {
+	width: 1rem;
+	height: 1rem;
+}
+
+[data-state='open'] > .PkpAccordionHeader__trigger .PkpAccordionHeader__indicator {
+	transform: rotate(180deg);
+}
+
+// Version headers
+.PkpComments__version {
+
+	& + .PkpComments__version {
+		margin-top: 0.5rem;
+	}
+
+	// The header is a heading element, so reset the theme's heading styles
+	.PkpAccordionHeader {
+		margin: 0;
+		font-size: inherit;
+		line-height: inherit;
+	}
+
+	.PkpAccordionHeader__trigger {
+		text-align: left;
+		padding: @panel-heading-padding;
+		border: 1px solid @panel-default-border;
+		border-radius: @panel-border-radius;
+		background-color: @panel-default-heading-bg;
+		font-family: inherit;
+		font-size: ceil((@font-size-base * 1.125));
+		color: @panel-default-text;
+
+		&:hover,
+		&:focus {
+			background-color: darken(@panel-default-heading-bg, 5%);
+		}
+	}
+}
+
+.PkpComments__content {
+	padding: 0.5rem 0;
+}
+
+// Comment messages, as the default theme's components/comments.less
+.PkpComments__messages {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	margin-top: 1rem;
+}
+
+.PkpComments__message {
+	padding: 1rem 1.25rem;
+	border: 1px solid @well-border;
+	border-radius: @border-radius-base;
+	background: @well-bg;
+}
+
+.PkpComments__messageHeader {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.PkpComments__messageDate {
+	font-size: 0.875em;
+	color: @text-muted;
+}
+
+.PkpComments__messageBody {
+	margin-top: 0.75rem;
+	white-space: pre-line;
+}
+
+.PkpComments__messageAuthor {
+	display: flex;
+	flex-direction: column;
+	margin-top: 0.75rem;
+}
+
+.PkpComments__authorName {
+	font-weight: bold;
+}
+
+.PkpComments__authorOrcid {
+	display: inline-flex;
+	align-items: center;
+	vertical-align: middle;
+	margin-left: 0.25rem;
+
+	> svg {
+		width: 1rem;
+		height: 1rem;
+	}
+}
+
+.PkpComments__authorAffiliation {
+	font-size: 0.875em;
+}
+
+.PkpCommentsNotificationMessageNeedsApproval,
+.PkpCommentsNotificationNotLatest {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.875em;
+
+	> svg {
+		flex-shrink: 0;
+		width: 1rem;
+		height: 1rem;
+	}
+}
+
+.PkpCommentsNotificationMessageNeedsApproval {
+	margin-bottom: 0.5rem;
+}
+
+.PkpCommentsNotificationNotLatest {
+	margin: 0.5rem 0;
+}
+
+.PkpCommentsShowMore {
+	margin-top: 1rem;
+}
+
+// Menu of a comment's actions, as the default theme's
+// components/dropdownMenu.less. The menu is added to the end of the page.
+.PkpDropdownMenu__trigger {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.25rem;
+	border: 1px solid transparent;
+	background: transparent;
+	cursor: pointer;
+	border-radius: @border-radius-base;
+	color: @link-color;
+
+	&:hover,
+	&:focus {
+		border-color: @link-color;
+	}
+}
+
+.PkpDropdownMenu__triggerIcon {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+.PkpDropdownMenu__items {
+	min-width: 160px;
+	z-index: 1050;
+	padding: 5px 0;
+	border: 1px solid @dropdown-border;
+	border-radius: @border-radius-base;
+	background: @dropdown-bg;
+	box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+}
+
+.PkpDropdownMenu__item {
+	display: flex;
+	align-items: center;
+	padding: 0.5rem 1rem;
+	font-size: 0.875rem;
+	text-decoration: none;
+	cursor: pointer;
+	color: @dropdown-link-color;
+
+	&:hover:not([data-disabled]),
+	&[data-highlighted] {
+		background: @dropdown-link-hover-bg;
+		color: @dropdown-link-hover-color;
+	}
+}
+
+.PkpDropdownMenu__item[data-disabled] {
+	opacity: 0.65;
+	cursor: not-allowed;
+}
+
+// Dialogs, such as for reporting a comment, as the default theme's
+// components/dialog.less. Dialogs are added to the end of the page.
+.PkpDialog__overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1050;
+	background-color: rgba(0, 0, 0, 0.6);
+}
+
+.PkpDialog__positionContainer {
+	position: fixed;
+	inset: 0;
+	z-index: 1055;
+	overflow-y: auto;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	padding: 1rem;
+	pointer-events: none;
+}
+
+.PkpDialog__content {
+	position: relative;
+	z-index: 100;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-height: calc(100vh - 2rem);
+	overflow: hidden;
+	padding: 1.5rem;
+	pointer-events: auto;
+	border: 1px solid @modal-content-border-color;
+	border-radius: @border-radius-large;
+	background: @modal-content-bg;
+	box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+
+	&:focus {
+		outline: none;
+	}
+}
+
+@media (min-width: 640px) {
+	.PkpDialog__positionContainer {
+		align-items: center;
+		padding: 0;
+	}
+
+	.PkpDialog__content {
+		max-height: 85vh;
+		margin: 2rem 0;
+	}
+}
+
+.PkpDialog__content--default {
+	max-width: 28rem;
+}
+
+.PkpDialog__content--large {
+	max-width: 50rem;
+}
+
+.PkpDialog__title {
+	margin: 0 2rem 0 0;
+	font-size: 1.25rem;
+}
+
+.PkpDialog__body {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	margin-top: 1rem;
+}
+
+.PkpDialog__actionButtons {
+	display: flex;
+	flex-shrink: 0;
+	gap: 0.5rem;
+	margin-top: 1.5rem;
+}
+
+.PkpDialog__close {
+	position: absolute;
+	top: 1rem;
+	right: 1rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+
+	svg {
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+}
+
+.PkpCommentReportDialogAuthor {
+	font-size: 0.875em;
+}
+
+.PkpCommentReportDialog__commentText {
+	margin: 0.5rem 0 1rem;
+}
+
+// Flip icons for right-to-left languages, as the default theme's components/icon.less
+[dir='rtl'] .pkpIcon {
+	transform: scaleX(-1);
+}
+
+// Bootstrap 3 sets the root font size to 10px, so size text and dialogs in its
+// own units rather than in rem
+.PkpDropdownMenu__item {
+	padding: 3px 20px;
+	font-size: @font-size-base;
+}
+
+.PkpDialog__title {
+	font-size: @font-size-large;
+}
+
+.PkpDialog__content--default {
+	max-width: 450px;
+}
+
+.PkpDialog__content--large {
+	max-width: 700px;
 }

@@ -19,7 +19,7 @@
 	{/if}
 
 	{* Announcements *}
-	{if $numAnnouncementsHomepage && $announcements|count}
+	{if $numAnnouncementsHomepage && $announcements && $announcements|count}
 		<section class="cmp_announcements media">
 			<header class="page-header">
 				<h2>

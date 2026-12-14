@@ -8,7 +8,6 @@
  * @brief Display the page to search and view search results.
  *
  * @uses $query Value of the primary search query
- * @uses $authors Value of the authors search filter
  * @uses $dateFrom Value of the date from search filter (published after).
  *  Value is a single string: YYYY-MM-DD HH:MM:SS
  * @uses $dateTo Value of the date to search filter (published before).
@@ -25,7 +24,7 @@
 	</div>
 
 	{* Main Search From *}
-	{capture name="searchFormUrl"}{url op="search" escape=false}{/capture}
+	{capture name="searchFormUrl"}{url op="search" path=\APP\core\Application::get()->getRequest()->getRequestedArgs() escape=false}{/capture}
 	{$smarty.capture.searchFormUrl|parse_url:$smarty.const.PHP_URL_QUERY|default:""|parse_str:$formUrlParameters}
 	<form method="get" id="search-form" class="search-form" action="{$smarty.capture.searchFormUrl|strtok:"?"|escape}" role="search">
 		{foreach from=$formUrlParameters key=paramKey item=paramValue}
@@ -75,12 +74,6 @@
 					</div>
 				</div>
 				<div class="col-md-6">
-					<div class="form-group">
-						<label for="authors">
-							{translate key="search.author"}
-						</label>
-						<input class="form-control" type="text" for="authors" name="authors" value="{$authors|escape}">
-					</div>
 					{if $searchableContexts}
 						<div class="form-group">
 							<label for="searchContext">
@@ -108,13 +101,14 @@
 			<h2>
 				{translate key="search.searchResults"}
 			</h2>
-			{iterate from=results item=result}
-				{include file="frontend/objects/article_summary.tpl" article=$result.publishedSubmission journal=$result.journal showDatePublished=true hideGalleys=true}
-			{/iterate}
+			{foreach from=$results item=result}
+				{include file="frontend/objects/article_summary.tpl" article=$result.submission journal=$result.context showDatePublished=true hideGalleys=true}
+			{/foreach}
 		</div>
 
 		{* No results found *}
-		{if $results->wasEmpty()}
+		{assign var="count" value=$results->count()}
+		{if $count == 0}
 			{if $error}
 				{include file="frontend/components/notification.tpl" type="error" message=$error|escape}
 			{else}
@@ -125,7 +119,7 @@
 		{else}
 			<div class="cmp_pagination">
 				{page_info iterator=$results}
-				{page_links anchor="results" iterator=$results name="search" query=$query searchJournal=$searchJournal authors=$authors title=$title abstract=$abstract galleyFullText=$galleyFullText discipline=$discipline subject=$subject type=$type coverage=$coverage indexTerms=$indexTerms dateFromMonth=$dateFromMonth dateFromDay=$dateFromDay dateFromYear=$dateFromYear dateToMonth=$dateToMonth dateToDay=$dateToDay dateToYear=$dateToYear orderBy=$orderBy orderDir=$orderDir}
+				{page_links anchor="results" iterator=$results name="search" query=$query searchContext=$searchContext dateFromMonth=$dateFromMonth dateFromDay=$dateFromDay dateFromYear=$dateFromYear dateToMonth=$dateToMonth dateToDay=$dateToDay dateToYear=$dateToYear orderBy=$orderBy orderDir=$orderDir}
 			</div>
 		{/if}
 

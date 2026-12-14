@@ -19,7 +19,7 @@
 	   before dowloading a file. *}
 	{if $loginMessage}
 		<div class="alert alert-info" role="alert">
-			{translate key=$loginMessage}
+			{$loginMessage|strip_unsafe_html}
 		</div>
 	{/if}
 
