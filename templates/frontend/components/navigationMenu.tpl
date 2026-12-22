@@ -26,8 +26,8 @@
 				{assign var="hasChildren" value=true}
 			{/if}
 			<li class="{$liClass|escape} menu-item-{$navigationMenuItemAssignment->getMenuItemId()}{if $hasChildren} dropdown{/if}">
-				<a href="{$navigationMenuItemUrl}"{if $navigationMenuItemPath == $navigationMenuCurrentUrl} aria-current="page"{/if}{if $hasChildren} class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"{/if}>
-					{$navigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()}
+				<a href="{$navigationMenuItemUrl|escape}"{if $navigationMenuItemPath == $navigationMenuCurrentUrl} aria-current="page"{/if}{if $hasChildren} class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"{/if}>
+					{$navigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()|escape}
 					{if $hasChildren}
 						<span class="caret"></span>
 					{/if}
@@ -39,8 +39,8 @@
 								{assign var=childNavigationMenuItemUrl value=$childNavigationMenuItemAssignment->navigationMenuItem->getUrl()}
 								{assign var=childNavigationMenuItemPath value=$childNavigationMenuItemUrl|regex_replace:"/[\?#].*$/":""}
 								<li class="{$liClass|escape} menu-item-{$childNavigationMenuItemAssignment->getMenuItemId()}">
-									<a href="{$childNavigationMenuItemUrl}"{if $childNavigationMenuItemPath == $navigationMenuCurrentUrl} aria-current="page"{/if}>
-										{$childNavigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()}
+									<a href="{$childNavigationMenuItemUrl|escape}"{if $childNavigationMenuItemPath == $navigationMenuCurrentUrl} aria-current="page"{/if}>
+										{$childNavigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()|escape}
 									</a>
 								</li>
 							{/if}
